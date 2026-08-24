@@ -1,0 +1,43 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/gh-pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject backend API URL
+        # Set the API_BASE_URL repository variable (Settings > Secrets and
+        # variables > Actions > Variables) to your deployed backend's origin,
+        # e.g. https://veriborder-api.onrender.com — no trailing slash.
+        # If left unset, the frontend falls back to same-origin requests,
+        # which only works if this frontend is served by the backend itself.
+        run: |
+          mkdir -p _site
+          cp -r frontend/* _site/
+          sed -i "s|__API_BASE_URL__|${{ vars.API_BASE_URL }}|g" _site/config.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

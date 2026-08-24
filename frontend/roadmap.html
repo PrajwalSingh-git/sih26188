@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Roadmap — VeriBorder AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #090C10;
+  --bg-raised: #10151C;
+  --panel: #131922;
+  --panel-2: #0D1219;
+  --line: #212B37;
+  --line-soft: #1A222C;
+  --text: #E7ECF2;
+  --text-dim: #8A97A6;
+  --text-faint: #566173;
+  --cyan: #3FD0C9;
+  --cyan-dim: #1B4B49;
+  --amber: #E8A548;
+  --amber-dim: #4A3A1C;
+  --red: #E5484D;
+  --red-dim: #3D1B1D;
+  --green: #35C97B;
+  --green-dim: #163D28;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #101a22 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #0f1620 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--cyan-dim);color:var(--cyan)}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--sans);cursor:pointer}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+.container{max-width:1220px;margin:0 auto;padding:0 24px}
+
+/* ---------- nav ---------- */
+header.site-nav{
+  border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(9,12,16,.9), rgba(9,12,16,.55));
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
+}
+.nav-inner{max-width:1220px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:conic-gradient(from 220deg, var(--cyan), #1f6f6a 40%, var(--cyan) 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--line), 0 0 20px -6px var(--cyan);flex-shrink:0}
+.brand-mark svg{width:17px;height:17px}
+.brand-name{font-family:var(--mono);font-weight:700;letter-spacing:.05em;font-size:14.5px;white-space:nowrap}
+.brand-name b{color:var(--cyan)}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:13.5px;font-weight:500}
+.nav-links a{color:var(--text-dim);transition:.15s;position:relative;padding:6px 0}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--cyan)}
+.nav-links a.active::after{content:'';position:absolute;left:0;right:0;bottom:-14px;height:2px;background:var(--cyan)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-toggle{display:none;background:none;border:1px solid var(--line);border-radius:8px;width:38px;height:38px;align-items:center;justify-content:center;color:var(--text)}
+@media (max-width:860px){
+  .nav-links{position:fixed;top:63px;left:0;right:0;background:var(--panel);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;padding:18px 24px;gap:16px;display:none}
+  .nav-links.open{display:flex}
+  .nav-toggle{display:flex}
+  .nav-links a.active::after{display:none}
+}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:9px;border:1px solid var(--line);background:var(--bg-raised);
+  color:var(--text);font-size:13.5px;font-weight:600;padding:11px 20px;transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--cyan-dim);background:#141c24}
+.btn.primary{background:linear-gradient(180deg,#2fb8b1,#249d97);border-color:#2a8a85;color:#04201e}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{padding:8px 14px;font-size:12.5px}
+.btn.block{width:100%}
+
+/* ---------- type helpers ---------- */
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.eyebrow::before{content:'';width:16px;height:1px;background:var(--cyan)}
+h1.page-title{font-size:clamp(30px,4.2vw,46px);line-height:1.12;font-weight:700;margin:0 0 18px;letter-spacing:-.01em}
+h2.section-title{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
+p.lede{font-size:16.5px;line-height:1.65;color:var(--text-dim);max-width:640px}
+.section{padding:76px 0}
+.section.tight{padding:48px 0}
+.center{text-align:center;margin-left:auto;margin-right:auto}
+
+/* ---------- cards / grids ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:920px){.feature-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.feature-grid{grid-template-columns:1fr}}
+.feature-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;transition:.18s}
+.feature-card:hover{border-color:var(--cyan-dim);transform:translateY(-2px)}
+.feature-icon{width:40px;height:40px;border-radius:10px;background:var(--cyan-dim);display:flex;align-items:center;justify-content:center;color:var(--cyan);margin-bottom:16px}
+.feature-card h3{font-size:15.5px;margin:0 0 8px;font-weight:600}
+.feature-card p{font-size:13.5px;color:var(--text-dim);line-height:1.6;margin:0}
+
+/* ---------- badges / pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);padding:7px 13px;border-radius:99px;font-family:var(--mono);font-size:11.5px;color:var(--text-dim)}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- steps / timeline ---------- */
+.step-row{display:flex;gap:16px;align-items:flex-start}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--panel-2);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--cyan);flex-shrink:0}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.timeline-item{position:relative;padding-bottom:30px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-dot{position:absolute;left:-28px;top:3px;width:17px;height:17px;border-radius:50%;background:var(--panel-2);border:2px solid var(--cyan)}
+
+/* ---------- tables ---------- */
+table.clean{width:100%;border-collapse:collapse;font-size:13.5px}
+table.clean th{text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding:10px 12px;border-bottom:1px solid var(--line)}
+table.clean td{padding:12px;border-bottom:1px solid var(--line-soft);color:var(--text-dim)}
+table.clean tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;font-family:var(--mono)}
+.tag-p0{background:var(--red-dim);color:var(--red)}
+.tag-p1{background:var(--amber-dim);color:var(--amber)}
+.tag-p2{background:var(--cyan-dim);color:var(--cyan)}
+
+/* ---------- footer ---------- */
+footer.site-footer{margin-top:40px;padding:36px 0;border-top:1px solid var(--line-soft)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--text-faint)}
+.footer-links{display:flex;gap:20px}
+.footer-links a:hover{color:var(--text-dim)}
+
+/* ---------- misc ---------- */
+.grad-divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:0}
+.cta-band{background:linear-gradient(135deg, var(--panel), var(--panel-2));border:1px solid var(--line);border-radius:20px;padding:52px;text-align:center;position:relative;overflow:hidden}
+.cta-band::before{content:'';position:absolute;inset:0;background:radial-gradient(500px 200px at 50% 0%, var(--cyan-dim), transparent 70%);opacity:.5}
+.cta-band > *{position:relative}
+
+
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:860px){.phase-grid{grid-template-columns:1fr}}
+.phase-card h3{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 12px}
+.phase-card ul{margin:0;padding-left:18px;color:var(--text-dim);font-size:13.5px;line-height:1.9}
+.sprint-title{font-weight:600;font-size:14.5px;margin-bottom:4px}
+.sprint-days{font-family:var(--mono);font-size:11px;color:var(--text-faint);margin-bottom:6px}
+.sprint-desc{font-size:13px;color:var(--text-dim);line-height:1.6}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:860px){.team-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.team-grid{grid-template-columns:1fr}}
+.team-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.team-num{font-family:var(--mono);color:var(--cyan);font-size:11px;margin-bottom:6px}
+.team-card h4{font-size:13.5px;margin:0 0 6px}
+.team-card p{font-size:12.5px;color:var(--text-dim);margin:0;line-height:1.5}
+.dod-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.dod-grid{grid-template-columns:1fr}}
+.dod-card{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:10px;padding:16px}
+.dod-card b{font-family:var(--mono);font-size:12px;color:var(--cyan);display:block;margin-bottom:6px}
+.dod-card span{font-size:13px;color:var(--text-dim)}
+
+</style>
+<link rel="stylesheet" href="joyful.css">
+</head>
+<body>
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5l-8-3Z" stroke="#04201e" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="#04201e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="brand-name">VERI<b>BORDER</b> AI</div>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="console.html">Console</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="roadmap.html" class="active">Roadmap</a>
+    </nav>
+    <div class="nav-right">
+      <a href="console.html" class="btn primary small">Launch console →</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container section tight">
+  <div class="eyebrow">Product roadmap</div>
+  <h1 class="page-title">From MVP to a fully functional platform</h1>
+  <p class="lede">SIH 26188 as an AI-assisted document screening and risk assessment platform — scoped deliberately,
+  built in order, judged on a working demo rather than a slide of promises.</p>
+</div>
+
+<div class="container section tight">
+  <h2 class="section-title">Scope, in three phases</h2>
+  <div class="phase-grid">
+    <div class="card phase-card">
+      <h3><span class="tag tag-p0">P0</span> Must have</h3>
+      <ul>
+        <li>Upload → OCR/MRZ → Validation</li>
+        <li>Tampering indicators + evidence regions</li>
+        <li>Face verification</li>
+        <li>Explainable risk score</li>
+        <li>Audit trail</li>
+      </ul>
+    </div>
+    <div class="card phase-card">
+      <h3><span class="tag tag-p1">P1</span> Next</h3>
+      <ul>
+        <li>Visa &amp; national ID support</li>
+        <li>Better-tuned tampering models</li>
+        <li>Multilingual officer UI</li>
+        <li>Mock watchlist API</li>
+      </ul>
+    </div>
+    <div class="card phase-card">
+      <h3><span class="tag tag-p2">P2</span> Later</h3>
+      <ul>
+        <li>Cross-document identity correlation</li>
+        <li>Advanced multimodal forgery detection</li>
+        <li>Real government system integrations</li>
+        <li>Production deployment hardening</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="container section tight">
+  <h2 class="section-title">Build order — 9 sprints</h2>
+  <div class="timeline">
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 0 — Product definition</div><div class="sprint-days">Days 1–2</div>
+      <div class="sprint-desc">Architecture, user journey, wireframes, API contracts, dataset plan. Everyone knows exactly what they're building before a line of detection code is written.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 1 — Foundation</div><div class="sprint-days">Days 3–6</div>
+      <div class="sprint-desc">React frontend, FastAPI backend, database, auth, upload pipeline, basic dashboard — no AI yet.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 2 — OCR</div><div class="sprint-days">Days 7–10</div>
+      <div class="sprint-desc">OCR, MRZ extraction, field normalization, confidence scores.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 3 — Validation</div><div class="sprint-days">Days 11–13</div>
+      <div class="sprint-desc">Date validation, MRZ checksum, format checks, field consistency.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 4 — Tampering detection</div><div class="sprint-days">Days 14–20</div>
+      <div class="sprint-desc">The biggest engineering sprint: image manipulation detection, region-level analysis, photo-replacement checks, metadata. A working baseline beats waiting for a perfect model.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 5 — Face verification</div><div class="sprint-days">Days 18–21</div>
+      <div class="sprint-desc">Face detection, alignment, embedding, similarity, match decision — run in parallel with tampering work.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 6 — Risk engine</div><div class="sprint-days">Days 21–23</div>
+      <div class="sprint-desc">Combine OCR, validation, tampering, face, and metadata into one score; tune thresholds against a curated test set.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 7 — Dashboard &amp; explainability</div><div class="sprint-days">Days 23–27</div>
+      <div class="sprint-desc">Risk meter, evidence panel, suspicious-region overlay, screening history, audit timeline.</div>
+    </div>
+    <div class="timeline-item"><div class="timeline-dot"></div>
+      <div class="sprint-title">Sprint 8–9 — Integration, testing &amp; polish</div><div class="sprint-days">Days 28–35</div>
+      <div class="sprint-desc">Full pipeline testing against the golden demo dataset, then speed, UI, and demo reliability polish.</div>
+    </div>
+  </div>
+</div>
+
+<div class="container section tight">
+  <h2 class="section-title">Team structure — 6 people</h2>
+  <div class="team-grid">
+    <div class="team-card"><div class="team-num">01</div><h4>Product + Integration</h4><p>Architecture, requirements, integration, dataset, demo coordination.</p></div>
+    <div class="team-card"><div class="team-num">02</div><h4>OCR + MRZ</h4><p>Extraction engine.</p></div>
+    <div class="team-card"><div class="team-num">03</div><h4>Tampering AI</h4><p>Forgery detection.</p></div>
+    <div class="team-card"><div class="team-num">04</div><h4>Face + Computer Vision</h4><p>Face verification.</p></div>
+    <div class="team-card"><div class="team-num">05</div><h4>Backend + Risk Engine</h4><p>APIs, database, scoring.</p></div>
+    <div class="team-card"><div class="team-num">06</div><h4>Frontend + UX</h4><p>Officer dashboard.</p></div>
+  </div>
+</div>
+
+<div class="container section">
+  <h2 class="section-title">Definition of done</h2>
+  <p class="lede" style="margin-bottom:22px">Measurable criteria, not "it's finished."</p>
+  <div class="dod-grid">
+    <div class="dod-card"><b>OCR</b><span>≥90% field extraction accuracy on the curated passport test set.</span></div>
+    <div class="dod-card"><b>Validation</b><span>All predefined invalid cases are correctly flagged.</span></div>
+    <div class="dod-card"><b>Tampering</b><span>Known modifications in the demo dataset are consistently detected, with regions shown.</span></div>
+    <div class="dod-card"><b>Face</b><span>Genuine matches and deliberate mismatches are reliably separated under test conditions.</span></div>
+    <div class="dod-card"><b>Risk engine</b><span>Every screening produces a deterministic score and evidence list.</span></div>
+    <div class="dod-card"><b>Dashboard</b><span>A user completes the entire workflow without developer intervention.</span></div>
+  </div>
+</div>
+
+<div class="container section tight">
+  <div class="cta-band">
+    <h2 class="section-title center">This MVP, in one sentence</h2>
+    <p class="lede center" style="margin:0 auto 26px">"Give us a passport and a face; within seconds, we'll show you what information we extracted, what appears suspicious, whether the faces match, and why the document received its risk score."</p>
+    <a href="console.html" class="btn primary">Launch the console →</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>VeriBorder AI · MVP v1.0 · SIH 26188 · screening support, not sole authority for admission decisions</div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="console.html">Console</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="roadmap.html">Roadmap</a>
+    </div>
+  </div>
+</footer>
+<script>
+document.getElementById('navToggle').addEventListener('click', ()=>{
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const els=document.querySelectorAll(".reveal-on-scroll");
+  if(!("IntersectionObserver" in window)){ els.forEach(e=>e.classList.add("revealed")); return; }
+  const io=new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("revealed"); io.unobserve(e.target); }}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});
+  els.forEach(e=>io.observe(e));
+});
+</script>
+</body>
+</html>

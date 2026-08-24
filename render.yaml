@@ -1,0 +1,47 @@
+databases:
+  - name: veriborder-db
+    plan: free
+    databaseName: veriborder
+    user: veriborder
+
+services:
+  - type: web
+    name: veriborder-api
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: veriborder-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: UPLOAD_DIR
+        value: /data/uploads
+      # Same-origin defaults (frontend served by this service itself, as it
+      # is by default — app.mount("/", ...) in main.py). If you instead host
+      # the frontend separately on GitHub Pages, change these two:
+      #   COOKIE_SAMESITE: none   (cross-site cookies require this)
+      #   FRONTEND_ORIGINS: https://<your-username>.github.io
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: "lax"
+      - key: FRONTEND_ORIGINS
+        value: ""
+      # Optional AI officer-briefing feature — leave unset to disable it.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: "llama-3.1-8b-instant"
+    # NOTE: persistent disks require a paid Render instance type. On the
+    # free plan, uploaded document images will not survive a redeploy or
+    # restart — fine for a demo, not for real use. Upgrade the plan and
+    # uncomment this block for anything beyond a demo:
+    # disk:
+    #   name: uploads
+    #   mountPath: /data/uploads
+    #   sizeGB: 1
