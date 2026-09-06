@@ -1,0 +1,1 @@
+window.VERIBORDER_API_BASE = window.VERIBORDER_API_BASE || '';
