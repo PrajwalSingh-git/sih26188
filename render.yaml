@@ -1,9 +1,3 @@
-databases:
-  - name: veriborder-db
-    plan: free
-    databaseName: veriborder
-    user: veriborder
-
 services:
   - type: web
     name: veriborder-api
@@ -14,9 +8,17 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: veriborder-db
-          property: connectionString
+        sync: false
+      - key: SUPABASE_URL
+        value: https://nrxfqbryyufgecxooyah.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: AUTO_CREATE_TABLES
+        value: "false"
+      - key: AUTO_SEED_DEMO
+        value: "false"
       - key: SECRET_KEY
         generateValue: true
       - key: UPLOAD_DIR

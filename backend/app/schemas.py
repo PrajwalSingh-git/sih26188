@@ -8,10 +8,10 @@ class LoginRequest(BaseModel):
 
 
 class CreateOfficerRequest(BaseModel):
-    badge_id: str = Field(min_length=1, max_length=64)
+    badge_id: str | None = Field(default=None, max_length=64)
     display_name: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=8, max_length=200)
-    role: Literal["admin", "officer"] = "officer"
+    role: Literal["admin", "supervisor", "officer"] = "officer"
 
 
 class ReviewRequest(BaseModel):

@@ -1,7 +1,10 @@
 from pathlib import Path
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from .database import engine
 
 from .routers import auth as auth_router
 from .routers import screenings as screenings_router
@@ -27,12 +30,31 @@ if settings.frontend_origins_list:
 
 @app.on_event("startup")
 def on_startup():
-    seed()
+    if settings.AUTO_CREATE_TABLES:
+        from .database import Base
+        Base.metadata.create_all(bind=engine)
+    if settings.AUTO_SEED_DEMO:
+        seed()
+    else:
+        # Bootstrap built-in demo records only when the screening table is empty.
+        # Existing operational data is never reseeded or overwritten.
+        try:
+            from sqlalchemy import inspect
+            inspector = inspect(engine)
+            if "screenings" in inspector.get_table_names():
+                with engine.connect() as conn:
+                    has_rows = conn.execute(text("SELECT EXISTS (SELECT 1 FROM screenings LIMIT 1)")).scalar()
+                if not has_rows:
+                    seed(seed_demo=True)
+        except Exception as exc:
+            print(f"[veriborder] demo bootstrap skipped: {exc}")
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    with engine.connect() as conn:
+        conn.execute(text("select 1"))
+    return {"status": "ok", "database": "connected"}
 
 
 @app.get("/api/config")
@@ -46,16 +68,35 @@ app.include_router(auth_router.router)
 app.include_router(screenings_router.router)
 app.include_router(admin_router.router)
 
+# Built-in synthetic demo assets used by the React console. Keep this route
+# allowlisted so arbitrary filesystem paths can never be requested.
+@app.get("/samples/{name}", include_in_schema=False)
+def sample_asset(name: str):
+    from fastapi import HTTPException
+    allowed = {"demo_genuine.png", "demo_altered.png", "face-genuine.png", "face-altered.png"}
+    if name not in allowed:
+        raise HTTPException(status_code=404, detail="Sample asset not found")
+    asset = Path(__file__).resolve().parent / "demo_assets" / name
+    if not asset.is_file():
+        raise HTTPException(status_code=404, detail="Sample asset not found")
+    return FileResponse(asset)
+
 # Serve the frontend from the same origin as the API when both are deployed
 # together (Docker Compose / single Render service). Resolved relative to
 # this file so it works identically with or without Docker:
-#   - Docker: this file lands at /app/app/main.py, frontend/ is copied to
-#     /frontend  -> three parents up from /app/app is "/", + "frontend" = /frontend
-#   - Local:  this file is at <repo>/backend/app/main.py, frontend/ is at
-#     <repo>/frontend -> three parents up is <repo>, + "frontend" = <repo>/frontend
+#   - Docker: the Vite build is copied to /frontend-dist
+#   - Local: run `npm run build` in frontend so <repo>/frontend/dist exists
 # FRONTEND_DIR can override this directly for unusual deployment layouts.
-_default_frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend"
+_default_frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 FRONTEND_DIR = Path(settings.FRONTEND_DIR) if settings.FRONTEND_DIR else _default_frontend_dir
+
+# BrowserRouter deep links: serve the SPA shell for application routes.
+# API endpoints remain above this layer and are never swallowed by the SPA.
+if FRONTEND_DIR.is_dir():
+    for _spa_path in ("/login", "/console", "/how-it-works", "/roadmap", "/supervisor", "/audit", "/admin"):
+        @app.get(_spa_path, include_in_schema=False)
+        def _spa_shell(_path=_spa_path):
+            return FileResponse(FRONTEND_DIR / "index.html")
 
 if FRONTEND_DIR.is_dir():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

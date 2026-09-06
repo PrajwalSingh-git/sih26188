@@ -1,14 +1,15 @@
 from datetime import datetime, timedelta
 from pathlib import Path
 import shutil
-from .database import SessionLocal, Base, engine
+from .database import SessionLocal, engine
 from sqlalchemy import inspect, text
 from . import models
-from .auth import hash_password
+from .auth import provision_supabase_user
 from .config import settings
 
 DEFAULT_ADMIN = {"badge_id": "ADMIN-001", "display_name": "System Administrator", "password": "admin12345", "role": "admin"}
 DEFAULT_OFFICER = {"badge_id": "OFF-102", "display_name": "Demo Officer", "password": "changeme123", "role": "officer"}
+DEFAULT_SUPERVISOR = {"badge_id": "SUP-201", "display_name": "Demo Supervisor", "password": "supervisor123", "role": "supervisor"}
 
 
 def _demo_payload(doc_kind, face_kind):
@@ -51,7 +52,7 @@ def seed_demo_screenings(db):
         if mode == "medium":
             p["score"],p["level"],p["weighted"],p["reason"],p["tamper"],p["face"] = 35,"MEDIUM",35,"manual review threshold",18,58
         doc_src=assets / ("demo_genuine.png" if doc_kind=="genuine" else "demo_altered.png")
-        face_src=Path(__file__).resolve().parent.parent.parent / "frontend" / "assets" / "samples" / ("face-genuine.png" if face_kind=="genuine" else "face-altered.png")
+        face_src=assets / ("face-genuine.png" if face_kind=="genuine" else "face-altered.png")
         upload_dir=Path(settings.UPLOAD_DIR); upload_dir.mkdir(parents=True,exist_ok=True)
         doc_path=upload_dir/f"seed-demo-{idx}-document.png"; face_path=upload_dir/f"seed-demo-{idx}-face.png"
         shutil.copy2(doc_src,doc_path); shutil.copy2(face_src,face_path)
@@ -64,17 +65,32 @@ def seed_demo_screenings(db):
 
 
 def seed(seed_demo=True):
-    Base.metadata.create_all(bind=engine)
     inspector = inspect(engine)
+    officer_columns = {c["name"] for c in inspector.get_columns("officers")} if "officers" in inspector.get_table_names() else set()
+    if "is_active" not in officer_columns and officer_columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE officers ADD COLUMN is_active BOOLEAN DEFAULT TRUE"))
     if "is_demo" not in {c["name"] for c in inspector.get_columns("screenings")}:
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE screenings ADD COLUMN is_demo BOOLEAN DEFAULT FALSE"))
     db = SessionLocal()
     try:
-        for account in (DEFAULT_ADMIN, DEFAULT_OFFICER):
+        for account in (DEFAULT_ADMIN, DEFAULT_OFFICER, DEFAULT_SUPERVISOR):
             existing = db.query(models.Officer).filter(models.Officer.badge_id == account["badge_id"]).first()
             if not existing:
-                db.add(models.Officer(badge_id=account["badge_id"],display_name=account["display_name"],password_hash=hash_password(account["password"]),role=account["role"]))
+                try:
+                    auth_user_id = provision_supabase_user(account["badge_id"], account["password"], account["display_name"])
+                except Exception as exc:
+                    # Do not create a local account that cannot authenticate.
+                    # This keeps Supabase as the single password authority.
+                    print(f"[veriborder] could not provision {account['badge_id']}: {exc}")
+                    continue
+                db.add(models.Officer(badge_id=account["badge_id"],display_name=account["display_name"],auth_user_id=auth_user_id,role=account["role"]))
+            elif not existing.auth_user_id and settings.SUPABASE_SERVICE_ROLE_KEY and settings.SUPABASE_URL:
+                try:
+                    existing.auth_user_id = provision_supabase_user(account["badge_id"], account["password"], account["display_name"])
+                except Exception as exc:
+                    print(f"[veriborder] could not backfill auth for {account['badge_id']}: {exc}")
         db.commit()
         if seed_demo:
             seed_demo_screenings(db)

@@ -1,20 +1,16 @@
-name: Deploy frontend to GitHub Pages
-
+name: Deploy React frontend to GitHub Pages
 on:
   push:
     branches: [main]
     paths: ["frontend/**", ".github/workflows/gh-pages.yml"]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
-
 jobs:
   deploy:
     environment:
@@ -23,21 +19,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package.json
+      - name: Build React app
+        working-directory: frontend
+        run: npm install && npm run build
       - name: Inject backend API URL
-        # Set the API_BASE_URL repository variable (Settings > Secrets and
-        # variables > Actions > Variables) to your deployed backend's origin,
-        # e.g. https://veriborder-api.onrender.com — no trailing slash.
-        # If left unset, the frontend falls back to same-origin requests,
-        # which only works if this frontend is served by the backend itself.
         run: |
-          mkdir -p _site
-          cp -r frontend/* _site/
-          sed -i "s|__API_BASE_URL__|${{ vars.API_BASE_URL }}|g" _site/config.js
-
+          if [ -n "${{ vars.API_BASE_URL }}" ]; then
+            sed -i "s|window.VERIBORDER_API_BASE = window.VERIBORDER_API_BASE || '';|window.VERIBORDER_API_BASE = '${{ vars.API_BASE_URL }}';|" frontend/dist/config.js
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: frontend/dist
       - id: deployment
         uses: actions/deploy-pages@v4

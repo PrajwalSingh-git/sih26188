@@ -1,43 +1,26 @@
 services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: veriborder
-      POSTGRES_PASSWORD: veriborder
-      POSTGRES_DB: veriborder
-    volumes:
-      - db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U veriborder"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   app:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://veriborder:veriborder@db:5432/veriborder
-      SECRET_KEY: ${SECRET_KEY:-change-this-secret-in-production}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to your Supabase PostgreSQL connection string}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
       UPLOAD_DIR: /data/uploads
-      # Local Docker Compose is same-origin plain http, so cookies must not
-      # require Secure/None — see README before changing these for a real
-      # deployment.
       COOKIE_SECURE: "false"
       COOKIE_SAMESITE: "lax"
       FRONTEND_ORIGINS: ""
-      # Optional AI officer-briefing feature. Leave unset in .env to disable.
+      SUPABASE_URL: ${SUPABASE_URL:-https://nrxfqbryyufgecxooyah.supabase.co}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?Set SUPABASE_SERVICE_ROLE_KEY}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-llama-3.1-8b-instant}
+      AUTO_CREATE_TABLES: "false"
+      AUTO_SEED_DEMO: "false"
     volumes:
       - uploads:/data/uploads
     ports:
       - "8000:8000"
 
 volumes:
-  db_data:
   uploads:

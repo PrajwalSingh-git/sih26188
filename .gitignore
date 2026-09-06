@@ -1,0 +1,45 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Node and Vite
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.npm/
+*.tsbuildinfo
+
+# Runtime data and local databases
+data/uploads/*
+!data/uploads/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and local tooling
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# OS and editor files
+.idea/

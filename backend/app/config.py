@@ -2,15 +2,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # Defaults here favor "just works with no extra setup" for running
-    # without Docker: SQLite needs no server, and a relative upload path
-    # needs no special permissions. Docker Compose and render.yaml both
-    # explicitly set these to Postgres / absolute paths — this default only
-    # matters when you run the backend directly.
-    DATABASE_URL: str = "sqlite:///./veriborder.db"
+    # Production database. Set this to the Supabase PostgreSQL connection
+    # string (prefer the Supavisor pooler connection for hosted deployments).
+    # SQLite remains available only as an explicit local-development choice.
+    DATABASE_URL: str = ""
     SECRET_KEY: str = "change-this-secret-in-production"
     UPLOAD_DIR: str = "./data/uploads"
+    MAX_UPLOAD_BYTES: int = 10 * 1024 * 1024
+    MAX_IMAGE_PIXELS: int = 25_000_000
+    ALLOWED_IMAGE_TYPES: str = "image/jpeg,image/png,image/webp"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 12  # 12 hours
+    AUTO_CREATE_TABLES: bool = False
+    AUTO_SEED_DEMO: bool = False
 
     # Optional override for where the static frontend lives on disk. Leave
     # unset — main.py resolves this correctly relative to itself both in
@@ -35,7 +38,16 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.1-8b-instant"
 
+    # Supabase Auth
+    SUPABASE_URL: str = ""
+    SUPABASE_PUBLISHABLE_KEY: str = ""
+    SUPABASE_SERVICE_ROLE_KEY: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def allowed_image_types_list(self) -> list[str]:
+        return [v.strip().lower() for v in self.ALLOWED_IMAGE_TYPES.split(",") if v.strip()]
 
     @property
     def frontend_origins_list(self) -> list[str]:
